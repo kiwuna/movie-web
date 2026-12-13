@@ -11,6 +11,35 @@
   --serif: "Playfair Display", serif;
   --sans: "DM Sans", sans-serif;
 }
+html[data-theme="black"] {
+  --ink: #0C0C0E;
+  --panel: #141417;
+  --panel-2: #1C1C21;
+}
+html[data-theme="deep-blue"] {
+  --ink: #17182B;
+  --panel: #1E2136;
+  --panel-2: #252A45;
+}
+html[data-theme="pearl"] {
+  --ink: #F2EFE9;
+  --panel: #EAE6DD;
+  --panel-2: #E1DCCC;
+  --line: rgba(30, 41, 59, 0.14);
+  --text: #1E293B;
+  --muted: #64748B;
+  --accent: #475569;
+}
+html[data-theme="pearl"] .secondary {
+  background: rgba(30, 41, 59, 0.08);
+  color: var(--text);
+  border-color: rgba(30, 41, 59, 0.25);
+}
+html[data-theme="pearl"] .secondary:hover {
+  background: rgba(30, 41, 59, 0.14);
+  border-color: rgba(30, 41, 59, 0.4);
+  color: var(--text);
+}
 * {
   box-sizing: border-box;
 }
@@ -42,7 +71,7 @@ select {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(0, 0, 0, 0.86);
+  background: color-mix(in srgb, var(--ink) 86%, transparent);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid transparent;
   overflow: visible;
@@ -51,7 +80,7 @@ select {
   font-weight: 800;
   letter-spacing: 0.12em;
   font-size: 22px;
-  color: rgb(227, 225, 225);
+  color: var(--text);
 }
 .brand-logo {
   height: 40px;
@@ -211,7 +240,7 @@ select {
   width: 320px;
   max-height: 400px;
   overflow-y: auto;
-  background: rgba(0, 0, 0, 0.86);
+  background: color-mix(in srgb, var(--ink) 86%, transparent);
   backdrop-filter: blur(16px);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -259,7 +288,7 @@ select {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
 }
 .nav-search-see-all {
   font-size: 11px;
@@ -269,7 +298,7 @@ select {
   transition: color 0.15s;
 }
 .nav-search-see-all:hover {
-  color: #fff;
+  color: var(--text);
 }
 .nav-search-result {
   display: flex;
@@ -623,7 +652,7 @@ select {
   top: calc(100% + 18px);
   left: 50%;
   transform: translateX(-50%) translateY(-8px);
-  background: rgba(0, 0, 0, 0.86);
+  background: color-mix(in srgb, var(--ink) 86%, transparent);
   backdrop-filter: blur(16px);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -1021,7 +1050,7 @@ select {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: linear-gradient(transparent, #000000);
+  background: linear-gradient(transparent, var(--ink));
 }
 .card-overlay h3 {
   font-size: 14px;
@@ -1057,7 +1086,7 @@ select {
 .genre {
   padding: 19px 12px;
   border-radius: 9px;
-  background: #0a0a0a;
+  background: var(--panel-2);
   border: 1px solid var(--line);
   font-size: 13px;
   text-align: center;
@@ -1085,7 +1114,7 @@ select {
 .genre:hover {
   border-color: var(--accent);
   color: var(--accent);
-  background: #0f0f0f;
+  background: var(--panel);
 }
 footer {
   padding: 34px 5vw 42px;
@@ -1691,7 +1720,7 @@ footer span:not(.adblock-notice) {
     left: 0;
     right: 0;
     padding: 20px 24px;
-    background: rgba(0, 0, 0, 0.86);
+    background: color-mix(in srgb, var(--ink) 86%, transparent);
     backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--line);
     flex-direction: column;
@@ -2024,6 +2053,14 @@ html.accent-nav .nav-cat-btn:hover {
 }
 html.accent-nav .menu-button span {
   background: var(--accent);
+}
+html.accent-nav .search-large .button.primary {
+  background: var(--accent);
+  color: var(--ink);
+}
+html.accent-nav .search-large .button.primary:hover {
+  background: var(--accent);
+  filter: brightness(1.12);
 }
 
 /* Watchlist save button on details page */

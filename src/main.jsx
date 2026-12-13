@@ -39,6 +39,8 @@ function App() {
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
+    const savedTheme = localStorage.getItem('theme');
+    document.documentElement.dataset.theme = savedTheme === 'dark' ? 'oled' : savedTheme || 'oled';
     const accent = localStorage.getItem('accentColor');
     if (accent) document.documentElement.style.setProperty('--accent', accent);
     document.documentElement.classList.toggle('accent-brand', localStorage.getItem('accentBrand') === 'true');

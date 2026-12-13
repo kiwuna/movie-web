@@ -6,11 +6,13 @@ const presets = [
   ['#FFBF00', 'Amber'], ['#D4AF78', 'Champagne'], ['#8B5CF6', 'Purple'], ['#FCBAD3', 'Pink'],
 ];
 const players = [['vidsrc', 'VidSrc'], ['vidrock', 'VidRock'], ['vidup', 'VidUp'], ['viduki', 'Viduki'], ['vidstuck', 'VidStuck'], ['vidfast', 'VidFast'], ['vidnest', 'VidNest'], ['vidapi', 'VidApi']];
+const themes = [['oled', 'OLED'], ['black', 'Black'], ['deep-blue', 'Deep Blue'], ['pearl', 'Pearl']];
 const boolDefault = (key, fallback = false) => localStorage.getItem(key) == null ? fallback : localStorage.getItem(key) === 'true';
 
 export default function SettingsPage() {
   const toast = useToast();
   const [accent, setAccent] = useState(localStorage.getItem('accentColor') || '#B9E8EA');
+  const [theme, setTheme] = useState((() => { const saved = localStorage.getItem('theme'); return saved === 'dark' ? 'oled' : saved || 'oled'; })());
   const [compactMode, setCompactMode] = useState(boolDefault('compactMode'));
   const [showHistory, setShowHistory] = useState(boolDefault('showHistoryOnHome', true));
   const [player, setPlayer] = useState(localStorage.getItem('default_player') || 'vidsrc');
@@ -20,7 +22,7 @@ export default function SettingsPage() {
   const [accentBrand, setAccentBrand] = useState(boolDefault('accentBrand'));
   const [accentNav, setAccentNav] = useState(boolDefault('accentNav'));
   const [showNotice, setShowNotice] = useState(boolDefault('showAdblockNotice', true));
-  const picker = !presets.some(([value]) => value.toLowerCase() === accent.toLowerCase());
+  const [customAccent, setCustomAccent] = useState(!presets.some(([value]) => value.toLowerCase() === (localStorage.getItem('accentColor') || '#B9E8EA').toLowerCase()));
 
   const persistBoolean = (key, setter, reload = false) => event => {
     const value = event.target.checked;
@@ -32,6 +34,11 @@ export default function SettingsPage() {
     setAccent(value);
     localStorage.setItem('accentColor', value);
     document.documentElement.style.setProperty('--accent', value);
+  };
+  const applyTheme = value => {
+    setTheme(value);
+    localStorage.setItem('theme', value);
+    document.documentElement.dataset.theme = value;
   };
   const deleteUserData = () => {
     if (!window.confirm('Delete watch history and viewing progress? Your settings will be kept.')) return;
@@ -56,7 +63,7 @@ export default function SettingsPage() {
 
   return <main className="catalog-page">
     <p className="eyebrow">Preferences</p><h1>Settings</h1><p className="intro">Customize your Zanora experience.</p>
-    <section className="settings-section"><h2>Appearance</h2><div className="setting-item"><label htmlFor="accentColor">Accent Color</label><select className="filter-select" id="accentColor" value={picker ? 'custom' : accent} onChange={event => { if (event.target.value === 'custom') applyAccent(accent); else applyAccent(event.target.value); }}><>{presets.map(([value, label]) => <option value={value} key={value}>{label}</option>)}<option value="custom">Custom…</option></></select><input type="color" id="accentColorPicker" className="accent-color-picker" hidden={!picker} value={/^#[0-9a-fA-F]{6}$/.test(accent) ? accent : '#B9E8EA'} onInput={event => applyAccent(event.target.value)} /></div></section>
+    <section className="settings-section"><h2>Appearance</h2><div className="setting-item"><label htmlFor="accentColor">Accent Color</label><select className="filter-select" id="accentColor" value={customAccent ? 'custom' : accent} onChange={event => { if (event.target.value === 'custom') setCustomAccent(true); else { applyAccent(event.target.value); setCustomAccent(false); } }}><>{presets.map(([value, label]) => <option value={value} key={value}>{label}</option>)}<option value="custom">Custom…</option></></select><input type="color" id="accentColorPicker" className="accent-color-picker" hidden={!customAccent} value={/^#[0-9a-fA-F]{6}$/.test(accent) ? accent : '#B9E8EA'} onInput={event => applyAccent(event.target.value)} /></div><div className="setting-item"><label htmlFor="theme">Theme</label><select className="filter-select" id="theme" value={theme} onChange={event => applyTheme(event.target.value)}>{themes.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></div></section>
     <section className="settings-section"><h2>Compact Mode</h2><SettingToggle id="compactMode" label="Enable Compact Mode" checked={compactMode} onChange={event => { const value = event.target.checked; setCompactMode(value); localStorage.setItem('compactMode', String(value)); if (value) location.href = '/compact'; else if (location.pathname.replace(/\.html$/, '') === '/compact') location.href = '/home'; }} /></section>
     <section className="settings-section"><h2>Home Page</h2><SettingToggle id="showHistoryOnHome" label="Show History on Home Page" checked={showHistory} onChange={persistBoolean('showHistoryOnHome', setShowHistory)} /></section>
     <section className="settings-section"><h2>Playback</h2><div className="setting-item"><label htmlFor="defaultPlayer">Default Player</label><select className="filter-select" id="defaultPlayer" value={player} onChange={event => { setPlayer(event.target.value); localStorage.setItem('default_player', event.target.value); }}>{players.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></div></section>
