@@ -1,6 +1,6 @@
 # Zanora
 
-Zanora is a movie and TV discovery website built with plain HTML, CSS, and JavaScript. It uses The Movie Database (TMDB) API for movie and television metadata, search, artwork, and related information.
+Zanora is a movie and TV discovery website built with React and Vite. It uses The Movie Database (TMDB) API for movie and television metadata, search, artwork, and related information.
 
 The project uses a lightweight Vercel serverless function at `api/tmdb.js` to keep the TMDB API credential server-side.
 
@@ -25,15 +25,20 @@ Copy-Item .env.example .env.local
 
 # Add your TMDB Read Access Token to .env.local
 
-# Start the local server
-node local-server.js
+# Install packages once
+npm install
+
+# Start Vite and the local TMDB proxy
+npm run dev
 ```
 
 Open the website at:
 
 `http://localhost:3000`
 
-The local server serves the website and TMDB proxy from the same origin, allowing TMDB requests to work without exposing the API token in browser code.
+Vite serves the React application and `local-server.js` forwards TMDB requests from the same origin, keeping the API token out of browser code. Run `npm run build` to create a production bundle in `dist/`.
+
+All website routes now mount through the React application. Reusable components and hooks handle navigation, catalog browsing, search, history, watchlists, settings, clips, playback, and the interactive recommendation quiz. TMDB requests and recommendation scoring are kept in `src/services/`; the original site CSS is retained to preserve the existing presentation.
 
 **Never commit `.env.local` or publish your API token.**
 

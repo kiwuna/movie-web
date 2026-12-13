@@ -15,6 +15,7 @@
     { "source": "/legal/about", "destination": "/legal/about.html" },
     { "source": "/legal/privacy", "destination": "/legal/privacy.html" },
     { "source": "/legal/terms", "destination": "/legal/terms.html" },
-    { "source": "/legal/copyright", "destination": "/legal/copyright.html" }
+    { "source": "/legal/copyright", "destination": "/legal/copyright.html" },
+    { "source": "/:path*", "destination": "/index.html" }
   ]
 }
