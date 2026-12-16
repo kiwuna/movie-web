@@ -69,7 +69,13 @@ export default function DetailsPage() {
             if (seasons.length && !seasons.some(value => value.season_number === season)) setSeason(seasons[0].season_number);
           }
         }
-      }).catch(fetchError => { if (fetchError.name !== 'AbortError') setError(fetchError.message); }).finally(() => { if (!controller.signal.aborted) setBusy(false); });
+      }).catch(fetchError => {
+        if (fetchError.name === 'AbortError') return;
+        const otherType = type === 'tv' ? 'movie' : 'tv';
+        (otherType === 'tv' ? getTVDetails(id, controller.signal) : getMovieDetails(id, controller.signal))
+          .then(() => { if (!controller.signal.aborted) location.replace(`/details?id=${encodeURIComponent(id)}&type=${otherType}${location.hash}`); })
+          .catch(() => { if (!controller.signal.aborted) setError(fetchError.message); });
+      }).finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [id, type]);
 
