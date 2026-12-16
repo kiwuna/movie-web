@@ -84,7 +84,7 @@ export function SiteHeader() {
       </div>}
     </nav>
     <div className="nav-search-wrapper" ref={searchWrap}>
-      <input type="search" id="nav-search-input" placeholder="Search..." autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} onFocus={() => query.trim() && setSearchOpen(true)} />
+      <input type="search" id="nav-search-input" placeholder="Search..." autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} onFocus={() => query.trim() && setSearchOpen(true)} onKeyDown={event => { if (event.key === 'Enter') { const term = query.trim(); location.href = term ? `/search?q=${encodeURIComponent(term)}` : '/search'; } }} />
       <button type="button" className="nav-search-clear" id="nav-search-clear" aria-label="Clear search" style={{ display: query ? 'flex' : 'none' }} onClick={() => { setQuery(''); setResults([]); setSearchOpen(false); searchWrap.current?.querySelector('input')?.focus(); }}><img src="/assets/cross-circle.svg" alt="Clear" className="nav-search-clear-icon" /></button>
       <div className={`nav-search-dropdown${searchOpen ? ' open' : ''}`} id="nav-search-dropdown">
         {searchOpen && !results.length ? <div className="nav-search-empty">{debounced ? 'No results found' : 'Search error'}</div> : <>

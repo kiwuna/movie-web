@@ -8,11 +8,12 @@ import HomePage from './pages/HomePage';
 import { CatalogPage, HistoryPage, SearchPage, WatchlistPage } from './pages/CollectionPages';
 import SettingsPage from './pages/SettingsPage';
 import DetailsPage from './pages/DetailsPage';
+import ActorPage from './pages/ActorPage';
 import ClipsPage from './pages/ClipsPage';
 import LegalPage from './pages/LegalPage';
 import { AdblockNotice, SiteFooter, SiteHeader, ToastProvider } from './components/SiteChrome';
 
-const routes = new Set(['/', '/index', '/home', '/movies', '/tv', '/search', '/history', '/watchlist', '/clips', '/details', '/watch', '/fhorts', '/settings', '/compact', '/legal/about', '/legal/privacy', '/legal/terms', '/legal/copyright']);
+const routes = new Set(['/', '/index', '/home', '/movies', '/tv', '/search', '/history', '/watchlist', '/clips', '/details', '/watch', '/actor', '/fhorts', '/settings', '/compact', '/legal/about', '/legal/privacy', '/legal/terms', '/legal/copyright']);
 
 function pageFor(pathname) {
   const cleanPath = pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
@@ -28,6 +29,7 @@ function MigratedPage({ path }) {
   if (path === '/watchlist') return <WatchlistPage />;
   if (path === '/settings') return <SettingsPage />;
   if (path === '/details') return <DetailsPage />;
+  if (path === '/actor') return <ActorPage />;
   if (path === '/clips' || path === '/fhorts') return <ClipsPage />;
   if (path.startsWith('/legal/')) return <LegalPage path={path} />;
   if (path === '/compact') return <HomePage compact />;
@@ -48,7 +50,10 @@ function App() {
     if (localStorage.getItem('compactMode') === 'true' && ['/', '/index', '/home'].includes(path)) location.replace('/compact');
     if (localStorage.getItem('compactMode') !== 'true' && path === '/compact') location.replace('/home');
     if (path === '/watch') location.replace(`/details${location.search}${location.hash}`);
-    const titles = { '/movies': 'Movies — Zanora', '/tv': 'TV Shows — Zanora', '/search': 'Search — Zanora', '/history': 'History — Zanora', '/watchlist': 'Watchlist — Zanora', '/settings': 'Settings — Zanora', '/clips': 'Clips — Zanora', '/fhorts': 'Clips — Zanora', '/compact': 'Zanora — Compact', '/': 'Zanora — Movies, Tv Shows', '/home': 'Zanora — Movies, Tv Shows' };
+    const onPageShow = event => { if (event.persisted) setLeaving(false); };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+    const titles = { '/movies': 'Movies — Zanora', '/tv': 'TV Shows — Zanora', '/search': 'Search — Zanora', '/history': 'History — Zanora', '/watchlist': 'Watchlist — Zanora', '/settings': 'Settings — Zanora', '/actor': 'Actor — Zanora', '/clips': 'Clips — Zanora', '/fhorts': 'Clips — Zanora', '/compact': 'Zanora — Compact', '/': 'Zanora — Movies, Tv Shows', '/home': 'Zanora — Movies, Tv Shows' };
     if (titles[path]) document.title = titles[path];
   }, [path]);
 

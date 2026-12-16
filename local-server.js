@@ -14,7 +14,7 @@ if (fs.existsSync(envFile)) {
   });
 }
 
-const allowedEndpoints = [/^trending\/movie\/(day|week)$/, /^movie\/(popular|now_playing|upcoming|top_rated)$/, /^tv\/popular$/, /^genre\/(movie|tv)\/list$/, /^discover\/(movie|tv)$/, /^search\/(movie|tv|multi)$/, /^movie\/\d+$/, /^tv\/\d+$/, /^tv\/\d+\/season\/\d+$/];
+const allowedEndpoints = [/^trending\/movie\/(day|week)$/, /^movie\/(popular|now_playing|upcoming|top_rated)$/, /^tv\/popular$/, /^genre\/(movie|tv)\/list$/, /^discover\/(movie|tv)$/, /^search\/(movie|tv|multi)$/, /^movie\/\d+$/, /^tv\/\d+$/, /^tv\/\d+\/season\/\d+$/, /^person\/\d+$/, /^person\/\d+\/(movie_credits|tv_credits)$/];
 const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost:3000');

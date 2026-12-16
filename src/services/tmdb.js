@@ -38,3 +38,6 @@ export const discoverTV = (params, signal) => apiRequest('discover/tv', params, 
 export const getMovieDetails = (id, signal) => apiRequest(`movie/${id}`, { append_to_response: 'credits,recommendations,similar,videos' }, signal);
 export const getTVDetails = (id, signal) => apiRequest(`tv/${id}`, { append_to_response: 'credits,recommendations,similar,videos' }, signal);
 export const getTVSeason = (id, season, signal) => apiRequest(`tv/${id}/season/${season}`, {}, signal);
+export const getPersonDetails = (id, signal) => apiRequest(`person/${id}`, {}, signal);
+export const getPersonMovieCredits = (id, signal) => apiRequest(`person/${id}/movie_credits`, {}, signal);
+export const getPersonTVCredits = (id, signal) => apiRequest(`person/${id}/tv_credits`, {}, signal);

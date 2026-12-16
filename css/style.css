@@ -1544,29 +1544,9 @@ footer span:not(.adblock-notice) {
 .cast-list {
   display: flex;
   flex-direction: row;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 14px;
   margin-top: 10px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 6px;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--accent) 30%, transparent) transparent;
-  -webkit-overflow-scrolling: touch;
-}
-.cast-list::-webkit-scrollbar {
-  height: 5px;
-}
-.cast-list::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 4px;
-}
-.cast-list::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--accent) 30%, transparent);
-  border-radius: 4px;
-}
-.cast-list::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
 }
 .cast-item {
   display: flex;
@@ -1576,6 +1556,12 @@ footer span:not(.adblock-notice) {
   width: 88px;
   flex-shrink: 0;
   text-align: center;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.cast-item:hover .cast-name {
+  color: var(--accent);
 }
 .cast-image {
   width: 88px;
@@ -2072,3 +2058,93 @@ html.accent-nav .search-large .button.primary:hover {
 .offline-state{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 20px}
 .offline-gif{width:min(320px,70vw);height:auto;border-radius:12px}
 .offline-label{margin:0;font-size:15px;color:var(--muted);letter-spacing:.02em}
+
+/* Actor filmography page */
+.actor-hero {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  margin-bottom: 28px;
+}
+.actor-photo {
+  width: 180px;
+  height: 270px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--panel-2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+.actor-info h1 {
+  font: 600 42px var(--serif);
+  margin: 4px 0 14px;
+}
+.actor-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 0;
+}
+.actor-bio {
+  margin-top: 16px;
+  max-height: 140px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 35%, transparent) transparent;
+  padding-right: 6px;
+}
+.actor-bio::-webkit-scrollbar {
+  width: 6px;
+}
+.actor-bio::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+}
+.actor-bio::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 4px;
+}
+.actor-bio::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+.actor-filters {
+  align-items: center;
+}
+.actor-tabs {
+  display: flex;
+  gap: 6px;
+}
+.actor-tab {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  padding: 9px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease;
+}
+.actor-tab:hover {
+  color: var(--text);
+}
+.actor-tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  .actor-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .actor-photo {
+    width: 140px;
+    height: 210px;
+  }
+  .actor-info h1 {
+    font-size: 30px;
+  }
+  .actor-facts {
+    justify-content: center;
+  }
+}
