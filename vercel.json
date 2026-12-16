@@ -1,20 +1,5 @@
 {
   "rewrites": [
-    { "source": "/home", "destination": "/index.html" },
-    { "source": "/movies", "destination": "/movies.html" },
-    { "source": "/tv", "destination": "/tv.html" },
-    { "source": "/search", "destination": "/search.html" },
-    { "source": "/history", "destination": "/history.html" },
-    { "source": "/watchlist", "destination": "/watchlist.html" },
-    { "source": "/clips", "destination": "/clips.html" },
-    { "source": "/details", "destination": "/details.html" },
-    { "source": "/watch", "destination": "/watch.html" },
-    { "source": "/fhorts", "destination": "/fhorts.html" },
-    { "source": "/settings", "destination": "/settings.html" },
-    { "source": "/compact", "destination": "/compact.html" },
-    { "source": "/legal/about", "destination": "/legal/about.html" },
-    { "source": "/legal/privacy", "destination": "/legal/privacy.html" },
-    { "source": "/legal/terms", "destination": "/legal/terms.html" },
-    { "source": "/legal/copyright", "destination": "/legal/copyright.html" }
+    { "source": "/:path*", "destination": "/index.html" }
   ]
 }
