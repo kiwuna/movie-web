@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { getPersonDetails, getPersonMovieCredits, getPersonTVCredits, imageUrl } from '../services/tmdb';
 import { CardSkeletons, ErrorState, MediaCard } from '../components/SiteChrome';
+import { truncateDescription, useSeo } from '../services/seo';
 
 const dateOf = item => item?.release_date || item?.first_air_date || '';
 
@@ -12,6 +13,33 @@ export default function ActorPage() {
   const [busy, setBusy] = useState(true);
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('newest');
+  useSeo({
+    title: person ? `${person.name} — Filmography — Zanora` : 'Actor — Zanora',
+    description: person
+      ? truncateDescription(person.biography || `${person.name} filmography — movies and TV shows on Zanora.`)
+      : 'Actor filmography on Zanora — movies and TV shows.',
+    canonical: id ? `/actor?id=${encodeURIComponent(id)}` : '/actor',
+    image: person?.profile_path ? imageUrl(person.profile_path, 'w632') : undefined,
+    jsonLd: person ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: person.name,
+        ...(person.profile_path ? { image: imageUrl(person.profile_path, 'w632') } : {}),
+        ...(person.biography ? { description: truncateDescription(person.biography, 500) } : {}),
+        ...(person.birthday ? { birthDate: person.birthday } : {}),
+        ...(person.place_of_birth ? { birthPlace: { '@type': 'Place', name: person.place_of_birth } } : {}),
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${location.origin}/home` },
+          { '@type': 'ListItem', position: 2, name: person.name },
+        ],
+      },
+    ] : undefined,
+  });
 
   useEffect(() => {
     if (!id) { setError('Choose an actor from a title page.'); setBusy(false); return undefined; }

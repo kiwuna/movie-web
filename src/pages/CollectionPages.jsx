@@ -3,6 +3,7 @@ import { discoverMovies, discoverTV, getMovieGenres, getTVGenres, searchAll, sea
 import { clearHistory, clearWatchlist, getHistory, getWatchlist, removeFromHistory, saveWatchlist, useLocalArray, HISTORY_KEY, WATCHLIST_KEY } from '../services/library';
 import { CardSkeletons, ErrorState, MediaCard, useToast } from '../components/SiteChrome';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { useSeo } from '../services/seo';
 
 export function CatalogPage({ type }) {
   const isMovie = type === 'movie';
@@ -45,6 +46,19 @@ export function CatalogPage({ type }) {
 
   const pageNumbers = [...new Set([1, totalPages, page - 2, page - 1, page, page + 1, page + 2].filter(n => n >= 1 && n <= totalPages))].sort((a, b) => a - b);
   const setFilter = setter => event => { setter(event.target.value); setPage(1); };
+  const genreName = genres.find(item => String(item.id) === String(genre))?.name || '';
+  const catalogParams = new URLSearchParams();
+  if (genre) catalogParams.set('genre', genre);
+  if (year) catalogParams.set('year', year);
+  const catalogQuery = catalogParams.toString();
+  const basePath = isMovie ? '/movies' : '/tv';
+  useSeo({
+    title: genreName ? `${genreName} ${isMovie ? 'Movies' : 'TV Shows'} — Zanora` : `${isMovie ? 'Movies' : 'TV Shows'} — Zanora`,
+    description: genreName
+      ? `Browse ${genreName.toLowerCase()} ${isMovie ? 'movies' : 'TV shows'} on Zanora. Discover popular and top-rated titles, view details and start watching.`
+      : `Browse ${isMovie ? 'movies' : 'TV shows'} on Zanora. Discover trending, popular and top-rated titles, filter by genre and year, and find what to watch next.`,
+    canonical: `${basePath}${catalogQuery ? `?${catalogQuery}` : ''}`,
+  });
   return <main className="catalog-page">
     <p className="eyebrow">The collection</p><h1>{isMovie ? 'Movies worth losing time to.' : 'Stories with room to unfold.'}</h1><p className="intro">{isMovie ? 'Discover real titles from TMDB.' : 'Find your next episode from TMDB.'}</p>
     <div className="filters"><input id="catalog-search" type="search" placeholder={isMovie ? 'Search movies' : 'Search TV shows'} value={query} onChange={setFilter(setQuery)} /><select id="genre-filter" value={genre} onChange={setFilter(setGenre)}><option value="">All genres</option>{genres.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select><select id="year-filter" value={year} onChange={setFilter(setYear)}><option value="">Any year</option>{years.map(y => <option value={y} key={y}>{y}</option>)}</select><select id="sort-filter" value={sort} onChange={setFilter(setSort)}><option value="popularity">Most popular</option><option value="rating">Highest rated</option><option value="newest">Newest first</option></select></div>
@@ -64,6 +78,12 @@ export function SearchPage() {
   const [busy, setBusy] = useState(false);
   const debounced = useDebouncedValue(query, 350);
   useEffect(() => { setTerm(debounced.trim()); }, [debounced]);
+  useSeo({
+    title: 'Search — Zanora',
+    description: 'Search movies and TV shows on Zanora by title, genre or keyword.',
+    canonical: '/search',
+    robots: 'noindex, follow',
+  });
   useEffect(() => {
     if (!term) { setItems([]); setError(''); return undefined; }
     const controller = new AbortController(); setBusy(true);
@@ -76,6 +96,12 @@ export function SearchPage() {
 export function HistoryPage() {
   const history = useLocalArray(HISTORY_KEY);
   const toast = useToast();
+  useSeo({
+    title: 'History — Zanora',
+    description: 'Your recently watched movies and TV shows on Zanora.',
+    canonical: '/history',
+    robots: 'noindex, follow',
+  });
   const clear = () => {
     if (!history.length) { toast('History is already empty'); return; }
     if (!window.confirm('Are you sure you want to clear your entire watch history? This cannot be undone.')) return;
@@ -91,6 +117,12 @@ function HistoryCard({ item, onRemove }) {
 export function WatchlistPage() {
   const list = useLocalArray(WATCHLIST_KEY);
   const toast = useToast();
+  useSeo({
+    title: 'Watchlist — Zanora',
+    description: 'Your saved movies and TV shows on Zanora.',
+    canonical: '/watchlist',
+    robots: 'noindex, follow',
+  });
   const clear = () => {
     if (!list.length) { toast('Watchlist is already empty'); return; }
     if (!window.confirm('Are you sure you want to clear your watchlist? This cannot be undone.')) return;

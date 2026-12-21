@@ -3,6 +3,7 @@ import { getMovieGenres, getNowPlayingMovies, getPopularMovies, getPopularTV, ge
 import { HISTORY_KEY, useLocalArray } from '../services/library';
 import { CardRow, CardSkeletons, ErrorState, MediaCard, RowHeading } from '../components/SiteChrome';
 import ThinkingQuiz from '../components/ThinkingQuiz';
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, useSeo } from '../services/seo';
 
 function ContentSection({ eyebrow, title, link, linkText, items, type, loading, count = 10, className = '' }) {
   const row = useRef(null);
@@ -26,7 +27,7 @@ function FeaturedSlider({ items }) {
     <div className="hero-slider">{items.map((item, index) => {
       const title = item.title || item.name || 'Untitled';
       const year = (item.release_date || item.first_air_date || '').slice(0, 4) || '—';
-      return <div className={`hero-slide${index === current ? ' active' : ''}`} style={{ backgroundImage: `url('${imageUrl(item.backdrop_path, 'original')}')` }} key={item.id}>
+      return <div className={`hero-slide${index === current ? ' active' : ''}`} style={{ backgroundImage: `url('${imageUrl(item.backdrop_path, 'w1280')}')` }} key={item.id}>
         <div className="hero-content"><p className="eyebrow">{index === 0 ? 'Featured premiere' : 'Trending spotlight'}</p><h1>{title}</h1><div className="meta"><span>{year}</span><span className="rating">★ {(item.vote_average || 0).toFixed(1)}</span></div><p className="hero-description">{(item.overview || 'Discover what everyone is talking about.').slice(0, 150)}{item.overview?.length > 150 ? '...' : ''}</p><div className="hero-actions"><a className="button primary" href={`/details?id=${item.id}&type=movie#watch`}><img src="/assets/Logos/play-button.png" alt="Play" className="btn-play-icon" /> Watch</a><a className="button secondary" href={`/details?id=${item.id}&type=movie`}>More info</a></div></div>
       </div>;
     })}</div>
@@ -43,6 +44,12 @@ export default function HomePage({ compact = false }) {
   const closeQuiz = useCallback(() => setQuizOpen(false), []);
   const showHistory = localStorage.getItem('showHistoryOnHome') !== 'false';
   const compactMode = localStorage.getItem('compactMode') === 'true';
+  useSeo({
+    title: compact ? 'Zanora — Compact' : DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    canonical: '/home',
+    robots: compact ? 'noindex, follow' : undefined,
+  });
 
   useEffect(() => {
     if (compactMode && !compact) { location.replace('/compact'); return undefined; }
