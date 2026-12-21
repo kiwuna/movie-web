@@ -79,7 +79,7 @@ export default function HomePage({ compact = false }) {
 
 function HomeHistory({ history }) {
   const row = useRef(null);
-  return <section className="content-section" id="continue-section" hidden={!history.length}><RowHeading eyebrow="Pick up where you left off" title="Continue watching" historyIcon link="/history" rowRef={row} /><CardRow items={history.slice(0, 10)} rowRef={row} /></section>;
+  return <section className="content-section" id="continue-section" hidden={!history.length}><RowHeading eyebrow="Pick up where you left off" title="Continue watching" historyIcon link="/history" rowRef={row} /><CardRow items={history.slice(0, 10)} ref={row} /></section>;
 }
 
 function SearchBlock({ compact, history }) {

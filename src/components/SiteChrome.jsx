@@ -140,8 +140,8 @@ export function ErrorState({ error }) {
   return offline ? <div className="empty-state offline-state"><img src="/assets/wifi-message.gif" alt="No internet connection" className="offline-gif" /><p className="offline-label">No Internet Connection :(</p></div> : <div className="empty-state">{error}</div>;
 }
 
-export const CardRow = React.forwardRef(function CardRow({ id, items, type = 'movie', loading = false, count = 10 }, ref) {
-  return <div className="card-row" id={id} ref={ref}>{loading ? <CardSkeletons count={count} /> : items.map(item => <MediaCard key={`${type}-${item.id}`} item={item} type={type} />)}</div>;
+export const CardRow = React.forwardRef(function CardRow({ id, items, type, loading = false, count = 10 }, ref) {
+  return <div className="card-row" id={id} ref={ref}>{loading ? <CardSkeletons count={count} /> : items.map(item => <MediaCard key={`${item.media_type || type || 'movie'}-${item.id}`} item={item} type={type} />)}</div>;
 });
 
 export function RowHeading({ eyebrow, title, link, linkText = 'View all', historyIcon = false, rowRef }) {
