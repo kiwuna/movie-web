@@ -12,6 +12,7 @@ import ActorPage from './pages/ActorPage';
 import ClipsPage from './pages/ClipsPage';
 import LegalPage from './pages/LegalPage';
 import { AdblockNotice, SiteFooter, SiteHeader, ToastProvider } from './components/SiteChrome';
+import { injectSiteSchema } from './services/seo';
 
 const routes = new Set(['/', '/index', '/home', '/movies', '/tv', '/search', '/history', '/watchlist', '/clips', '/details', '/watch', '/actor', '/fhorts', '/settings', '/compact', '/legal/about', '/legal/privacy', '/legal/terms', '/legal/copyright']);
 
@@ -53,8 +54,6 @@ function App() {
     const onPageShow = event => { if (event.persisted) setLeaving(false); };
     window.addEventListener('pageshow', onPageShow);
     return () => window.removeEventListener('pageshow', onPageShow);
-    const titles = { '/movies': 'Movies — Zanora', '/tv': 'TV Shows — Zanora', '/search': 'Search — Zanora', '/history': 'History — Zanora', '/watchlist': 'Watchlist — Zanora', '/settings': 'Settings — Zanora', '/actor': 'Actor — Zanora', '/clips': 'Clips — Zanora', '/fhorts': 'Clips — Zanora', '/compact': 'Zanora — Compact', '/': 'Zanora — Movies, Tv Shows', '/home': 'Zanora — Movies, Tv Shows' };
-    if (titles[path]) document.title = titles[path];
   }, [path]);
 
   const handleNavigation = event => {
@@ -69,4 +68,5 @@ function App() {
   return <div className={`app${path === '/clips' || path === '/fhorts' ? ' fhorts-page' : ''}${leaving ? ' page-leaving' : ''}`} onClick={handleNavigation}><ToastProvider>{isHome && <AdblockNotice />}<SiteHeader /><MigratedPage path={path} /><SiteFooter /></ToastProvider></div>;
 }
 
+injectSiteSchema();
 createRoot(document.getElementById('root')).render(<App />);

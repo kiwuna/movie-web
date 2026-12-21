@@ -3,6 +3,7 @@ import { getMovieDetails, getTVDetails, getTVSeason, imageUrl } from '../service
 import { getWatchlist, isInWatchlist, toggleWatchlist, useLocalArray, WATCHLIST_KEY } from '../services/library';
 import { downloadUrl, getDefaultDownloadSource, getDefaultPlayer, getProgress, getTVState, PLAYER_OPTIONS, progressKey, rememberWatch, saveDefaultPlayer, saveProgress, saveTVState, streamUrl } from '../services/playback';
 import { ArrowIcon, ErrorState, MediaCard, useToast } from '../components/SiteChrome';
+import { truncateDescription, useSeo } from '../services/seo';
 
 const titleOf = item => item?.title || item?.name || 'Untitled';
 const yearOf = item => (item?.release_date || item?.first_air_date || '').slice(0, 4) || '—';
@@ -270,6 +271,24 @@ export default function DetailsPage() {
     toast(saved ? 'Added to watchlist' : 'Removed from watchlist');
   };
 
+  const releaseYear = (item?.release_date || item?.first_air_date || '').slice(0, 4);
+  const detailsTitle = item ? `${titleOf(item)}${releaseYear ? ` (${releaseYear})` : ''} — Zanora` : 'Details — Zanora';
+  const detailsDescription = item
+    ? truncateDescription(`${titleOf(item)}${releaseYear ? ` (${releaseYear})` : ''} — ${type === 'tv' ? 'TV series' : 'movie'} on Zanora. ${(item.overview || '').trim()}`)
+    : 'Movie and TV show details on Zanora.';
+  const detailsImage = item?.backdrop_path ? imageUrl(item.backdrop_path, 'w780') : item?.poster_path ? imageUrl(item.poster_path, 'w500') : undefined;
+  const canonical = id ? `/details?id=${encodeURIComponent(id)}&type=${type}` : '/details';
+  const mediaJsonLd = item ? buildMediaJsonLd(item, type, titleOf(item), detailsImage, canonical) : undefined;
+  useSeo({
+    title: detailsTitle,
+    description: detailsDescription,
+    canonical,
+    image: detailsImage,
+    ogType: type === 'tv' ? 'video.tv_show' : 'video.movie',
+    twitterCard: 'summary_large_image',
+    jsonLd: mediaJsonLd,
+  });
+
   if (busy) return <main id="details"><section className="detail-hero"><div className="detail-content"><p className="eyebrow">Loading title…</p></div></section></main>;
   if (error || !item) return <main id="details"><div className="catalog-page"><ErrorState error={error || 'Choose a movie or show from the catalog.'} /></div></main>;
 
@@ -283,7 +302,7 @@ export default function DetailsPage() {
   const hasValidSeasons = type === 'tv' && validSeasons.length > 0;
 
   return <main id="details">
-    <section className="detail-hero" style={{ backgroundImage: `url('${imageUrl(item.backdrop_path, 'original')}')` }}>
+    <section className="detail-hero" style={{ backgroundImage: `url('${imageUrl(item.backdrop_path, 'w1280')}')` }}>
       <div className="detail-content"><p className="eyebrow">{type === 'tv' ? 'TV series' : 'Feature film'}</p><h1>{title}</h1><div className="meta"><span>{yearOf(item)}</span><span className="rating">★ {(item.vote_average || 0).toFixed(1)}</span><span>{(item.genres || []).map(genre => genre.name).join(' · ')}</span></div>
         <div className="watch-actions">
           {resumeAvailable ? <><button className="button primary" onClick={() => { startPlayback(selectedSource, season, episode); scrollToPlayer(); }}>{type === 'tv' ? `↩ Resume S${season}E${episode} (${formatTime(savedProgress ?? progress)})` : `↩ Resume from ${formatTime(savedProgress ?? progress)}`}</button><button className="button secondary" onClick={clearProgress} title="Start over"><img src="/assets/Logos/play-button.png" alt="Play" className="btn-play-icon" /> Watch from start</button></> : <button className="button primary" onClick={() => { startPlayback(selectedSource, 1, 1); scrollToPlayer(); }}><img src="/assets/Logos/play-button.png" alt="Play" className="btn-play-icon" /> Watch now</button>}
@@ -291,7 +310,7 @@ export default function DetailsPage() {
           <button className={`button secondary watchlist-btn${isSaved ? ' active' : ''}`} id="watchlist-btn" onClick={toggleSave} title={isSaved ? 'Remove from watchlist' : 'Add to watchlist'}><BookmarkIcon /><span>{isSaved ? 'Saved' : 'Save'}</span></button>
         </div>
       </div>
-      <div className="detail-hero-poster" onMouseMove={tiltPoster} onMouseEnter={() => setPosterTilt(value => ({ ...value, hovered: true }))} onMouseLeave={resetPoster}><div className="detail-poster-inner" style={{ transition: posterTilt.hovered ? 'transform 0.12s ease-out, box-shadow 0.3s ease' : undefined, transform: `perspective(1000px) rotateX(${posterTilt.rx.toFixed(2)}deg) rotateY(${posterTilt.ry.toFixed(2)}deg) scale3d(${posterTilt.hovered ? '1.04,1.04,1.04' : '1,1,1'})` }}><img className="detail-poster" src={imageUrl(item.poster_path)} alt={`${title} poster`} /><div className="poster-shine" style={{ background: `radial-gradient(circle at ${posterTilt.px.toFixed(1)}% ${posterTilt.py.toFixed(1)}%, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 65%)` }} /></div></div>
+      <div className="detail-hero-poster" onMouseMove={tiltPoster} onMouseEnter={() => setPosterTilt(value => ({ ...value, hovered: true }))} onMouseLeave={resetPoster}><div className="detail-poster-inner" style={{ transition: posterTilt.hovered ? 'transform 0.12s ease-out, box-shadow 0.3s ease' : undefined, transform: `perspective(1000px) rotateX(${posterTilt.rx.toFixed(2)}deg) rotateY(${posterTilt.ry.toFixed(2)}deg) scale3d(${posterTilt.hovered ? '1.04,1.04,1.04' : '1,1,1'})` }}><img className="detail-poster" src={imageUrl(item.poster_path)} alt={`${title} poster`} decoding="async" /><div className="poster-shine" style={{ background: `radial-gradient(circle at ${posterTilt.px.toFixed(1)}% ${posterTilt.py.toFixed(1)}%, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 65%)` }} /></div></div>
     </section>
 
     <section className={`preview content-section${isPlayerOpen ? '' : ' player-hidden'}`} id="player-section" ref={playerSection}>
@@ -303,7 +322,7 @@ export default function DetailsPage() {
       </div>
     </section>
 
-    <section className="details-body"><div className="details-sidebar"><img className="detail-poster" src={imageUrl(item.poster_path)} alt={`${title} poster`} /></div><div className="details-main"><p className="detail-description">{item.overview || 'No overview is available.'}</p><div className="facts"><div><span className="fact-label">{type === 'tv' ? 'First aired' : 'Release date'}</span><span className="fact-value">{release}</span></div><div><span className="fact-label">{type === 'tv' ? 'Seasons' : 'Runtime'}</span><span className="fact-value">{type === 'tv' ? item.number_of_seasons : `${item.runtime || '—'} min`}</span></div>{type === 'movie' && <div><span className="fact-label">Director</span><span className="fact-value">{director}</span></div>}</div><div className="cast-section"><span className="fact-label">Cast</span><div className="cast-list">{item.credits?.cast?.length ? item.credits.cast.slice(0, 12).map(person => <a className="cast-item" key={person.id} href={`/actor?id=${person.id}`} title={`View ${person.name}'s filmography`}><img className="cast-image" src={person.profile_path ? imageUrl(person.profile_path, 'w185') : 'https://placehold.co/185x278/161a23/a7abb6?text=No+Image'} alt={person.name} loading="lazy" /><span className="cast-name">{person.name}</span></a>) : 'Not available'}</div></div></div></section>
+    <section className="details-body"><div className="details-sidebar"><img className="detail-poster" src={imageUrl(item.poster_path)} alt={`${title} poster`} decoding="async" /></div><div className="details-main"><p className="detail-description">{item.overview || 'No overview is available.'}</p><div className="facts"><div><span className="fact-label">{type === 'tv' ? 'First aired' : 'Release date'}</span><span className="fact-value">{release}</span></div><div><span className="fact-label">{type === 'tv' ? 'Seasons' : 'Runtime'}</span><span className="fact-value">{type === 'tv' ? item.number_of_seasons : `${item.runtime || '—'} min`}</span></div>{type === 'movie' && <div><span className="fact-label">Director</span><span className="fact-value">{director}</span></div>}</div><div className="cast-section"><span className="fact-label">Cast</span><div className="cast-list">{item.credits?.cast?.length ? item.credits.cast.slice(0, 12).map(person => <a className="cast-item" key={person.id} href={`/actor?id=${person.id}`} title={`View ${person.name}'s filmography`}><img className="cast-image" src={person.profile_path ? imageUrl(person.profile_path, 'w185') : 'https://placehold.co/185x278/161a23/a7abb6?text=No+Image'} alt={person.name} loading="lazy" /><span className="cast-name">{person.name}</span></a>) : 'Not available'}</div></div></div></section>
     {recommended.length > 0 && <Recommendations items={recommended} type={type} />}
   </main>;
 
@@ -320,6 +339,52 @@ export default function DetailsPage() {
 function Recommendations({ items, type }) {
   const row = useRef(null);
   return <section className="content-section"><div className="section-heading"><h2>You may also like</h2><div className="row-nav-btns"><button className="row-scroll-btn prev" aria-label="Scroll left" onClick={() => row.current?.scrollBy({ left: -row.current.clientWidth * .75, behavior: 'smooth' })}>‹</button><button className="row-scroll-btn next" aria-label="Scroll right" onClick={() => row.current?.scrollBy({ left: row.current.clientWidth * .75, behavior: 'smooth' })}>›</button></div></div><div className="card-row" ref={row}>{items.map(item => <MediaCard item={item} type={type} key={item.id} />)}</div></section>;
+}
+
+function buildMediaJsonLd(item, type, title, image, canonical) {
+  const isTV = type === 'tv';
+  const date = isTV ? item.first_air_date : item.release_date;
+  const schemaType = isTV ? 'TVSeries' : 'Movie';
+  const media = {
+    '@context': 'https://schema.org',
+    '@type': schemaType,
+    name: title,
+    url: `${location.origin}${canonical}`,
+    ...(image ? { image } : {}),
+    ...(item.overview ? { description: truncateDescription(item.overview, 500) } : {}),
+    ...(date ? { [isTV ? 'startDate' : 'datePublished']: date } : {}),
+    ...(item.genres?.length ? { genre: item.genres.map(genre => genre.name) } : {}),
+  };
+  if (Number(item.vote_count) > 0 && Number(item.vote_average) > 0) {
+    media.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: Number(item.vote_average).toFixed(1),
+      ratingCount: item.vote_count,
+      bestRating: 10,
+      worstRating: 0,
+    };
+  }
+  if (isTV) {
+    if (item.number_of_seasons) media.numberOfSeasons = item.number_of_seasons;
+    const creator = item.credits?.crew?.find(person => person.job === 'Creator');
+    if (creator) media.creator = { '@type': 'Person', name: creator.name };
+  } else {
+    const director = item.credits?.crew?.find(person => person.job === 'Director');
+    if (director) media.director = { '@type': 'Person', name: director.name };
+  }
+  const cast = (item.credits?.cast || []).slice(0, 5).map(person => ({ '@type': 'Person', name: person.name }));
+  if (cast.length) media.actor = cast;
+
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${location.origin}/home` },
+      { '@type': 'ListItem', position: 2, name: isTV ? 'TV Shows' : 'Movies', item: `${location.origin}${isTV ? '/tv' : '/movies'}` },
+      { '@type': 'ListItem', position: 3, name: title },
+    ],
+  };
+  return [media, breadcrumb];
 }
 
 function labelOf(source) { return ({ vidsrc: 'VidSrc', vidrock: 'VidRock', vidup: 'VidUp', viduki: 'Viduki', vidstuck: 'VidStuck', vidfast: 'VidFast', vidnest: 'VidNest', vidapi: 'VidApi', trailer: 'Official Trailer' })[source] || 'VidSrc'; }

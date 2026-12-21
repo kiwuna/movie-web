@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import '../../css/fhorts.css';
 import { discoverMovies, getMovieDetails, getMovieGenres, imageUrl } from '../services/tmdb';
+import { useSeo } from '../services/seo';
 
 const preferredGenres = ['Romance', 'Comedy', 'Horror', 'Drama', 'Thriller', 'Action', 'Science Fiction', 'Animation'];
 const titleOf = movie => movie.title || movie.name || 'Untitled';
@@ -28,6 +29,11 @@ export default function ClipsPage() {
   const [status, setStatus] = useState('Finding trailers…');
   const [genreOpen, setGenreOpen] = useState(false);
   const [preloadIndex, setPreloadIndex] = useState(-1);
+  useSeo({
+    title: 'Clips — Zanora',
+    description: 'Watch movie trailers and clips on Zanora.',
+    canonical: '/clips',
+  });
 
   const fillCandidates = useCallback(async () => {
     if (loading.current || exhausted.current) return;
@@ -140,7 +146,7 @@ function Fhort({ movie, feed, index, preload, onVisible }) {
     command(func); command(next ? 'unMute' : 'mute');
   };
   const trailer = trailerOf(movie);
-  return <article className="fhort" ref={card} data-playing={String(playing)} style={{ '--fhort-backdrop': `url("${imageUrl(movie.backdrop_path, 'original')}")` }} onClick={event => { if (!event.target.closest('a')) toggle(); }}>
+  return <article className="fhort" ref={card} data-playing={String(playing)} style={{ '--fhort-backdrop': `url("${imageUrl(movie.backdrop_path, 'w1280')}")` }} onClick={event => { if (!event.target.closest('a')) toggle(); }}>
     <div className="fhort-video"><iframe ref={frame} src={src || undefined} title={`${titleOf(movie)} trailer`} allow="autoplay; encrypted-media; picture-in-picture" /></div>
     <div className="fhort-info"><div className="fhort-copy"><p className="eyebrow">Trailer spotlight</p><h2>{titleOf(movie)}</h2><p className="fhort-meta">{yearOf(movie)} <strong>★ {(movie.vote_average || 0).toFixed(1)}</strong> · {(movie.genres || []).map(genre => genre.name).join(' · ') || 'Movie trailer'}</p><p className="fhort-overview">{movie.overview || 'Discover your next movie night.'}</p><div className="fhort-actions"><a className="fhort-details" href={`/details?id=${movie.id}&type=movie`}>Details</a></div></div></div>
   </article>;

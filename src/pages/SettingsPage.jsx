@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useToast } from '../components/SiteChrome';
 import { DOWNLOAD_SOURCES, getDefaultDownloadSource, saveDefaultDownloadSource } from '../services/playback';
+import { useSeo } from '../services/seo';
 
 const presets = [
   ['#B9E8EA', 'Light Blue'], ['#FF6B6B', 'Red'], ['#64748B', 'Slate'], ['#F1F5F9', 'White'],
@@ -24,6 +25,12 @@ export default function SettingsPage() {
   const [accentBrand, setAccentBrand] = useState(boolDefault('accentBrand'));
   const [accentNav, setAccentNav] = useState(boolDefault('accentNav'));
   const [showNotice, setShowNotice] = useState(boolDefault('showAdblockNotice', true));
+  useSeo({
+    title: 'Settings — Zanora',
+    description: 'Customize your Zanora experience.',
+    canonical: '/settings',
+    robots: 'noindex, follow',
+  });
   const [customAccent, setCustomAccent] = useState(!presets.some(([value]) => value.toLowerCase() === (localStorage.getItem('accentColor') || '#B9E8EA').toLowerCase()));
 
   const persistBoolean = (key, setter, reload = false) => event => {
