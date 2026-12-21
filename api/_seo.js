@@ -2,8 +2,13 @@
 // Files prefixed with "_" are not exposed as routes by Vercel.
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
+export const PRODUCTION_ORIGIN = 'https://zanora-movies.vercel.app';
 
 export function requestOrigin(request) {
+  // Production always uses the canonical production domain so preview or
+  // alias hostnames can never leak into sitemap/robots URLs. Preview and
+  // local deployments fall back to the host that served the request.
+  if (process.env.VERCEL_ENV === 'production') return PRODUCTION_ORIGIN;
   const host = request.headers['x-forwarded-host'] || request.headers.host || 'localhost:3000';
   const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
   const proto = request.headers['x-forwarded-proto'] || (isLocal ? 'http' : 'https');
